@@ -70,3 +70,18 @@ Replace the illustrative source with material actually consulted. Sources must u
 - Human review remains mandatory. Never expose the secret in client-side code.
 
 The `articles` collection and unique slug index are created lazily by the first successful create request. Deployment and page rendering do not write to MongoDB.
+
+
+## Admin dashboard and AI-assisted drafting
+
+Open `/admin` on the deployed site. The dashboard is intentionally not linked from public navigation and is marked `noindex`. Enter the `ADMIN_SECRET` to connect. The key is kept in page memory only, sent in the Authorization header, and cleared when the workspace is locked or the page is reloaded.
+
+The dashboard supports creating article briefs, reviewing the private queue, editing Markdown drafts, and moving articles through the existing editorial status transitions. It does not expose a publishing action.
+
+### AI draft generation
+
+Set `OPENAI_API_KEY` as a server-only Vercel environment variable and optionally set `OPENAI_MODEL` (default: `gpt-4o-mini`). Redeploy after adding or changing either value. Never use a `NEXT_PUBLIC_*` name for the key.
+
+The `POST /api/admin/articles/{id}/generate` endpoint requires the admin bearer token and an article with at least one source containing explicit evidence claims. It sends the article brief and editor-entered claims to the configured OpenAI chat-completions endpoint. It does not fetch source pages or independently verify the claims. Generated drafts are saved with an audit event and editorial warnings; they remain in the `draft` state and require human fact-checking, source review and approval.
+
+AI output can be inaccurate. Verify every factual statement against the original source pages, correct unsupported claims, check current product details, and add missing evidence before moving a draft to review. If no AI key is configured, the rest of the admin dashboard and manual drafting still work.
