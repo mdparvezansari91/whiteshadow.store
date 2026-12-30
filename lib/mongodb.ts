@@ -2,33 +2,32 @@ import "server-only";
 
 import { MongoClient, type Db } from "mongodb";
 
-const uri = process.env.MONGODB_URI;
 const databaseName = process.env.MONGODB_DB ?? "whiteshadow";
-
-if (!uri) {
-  throw new Error("Missing MONGODB_URI environment variable");
-}
 
 declare global {
   // eslint-disable-next-line no-var
   var _mongoClientPromise: Promise<MongoClient> | undefined;
 }
 
-const client = new MongoClient(uri, {
-  appName: "whiteshadow-store",
-  maxPoolSize: 10,
-  serverSelectionTimeoutMS: 10_000,
-});
+function getClientPromise(): Promise<MongoClient> {
+  if (!process.env.MONGODB_URI) {
+    throw new Error("Missing MONGODB_URI environment variable");
+  }
 
-const clientPromise =
-  global._mongoClientPromise ?? client.connect();
+  if (!global._mongoClientPromise) {
+    const client = new MongoClient(process.env.MONGODB_URI, {
+      appName: "whiteshadow-store",
+      maxPoolSize: 10,
+      serverSelectionTimeoutMS: 10_000,
+    });
+    global._mongoClientPromise = client.connect();
+  }
 
-if (process.env.NODE_ENV !== "production") {
-  global._mongoClientPromise = clientPromise;
+  return global._mongoClientPromise;
 }
 
 export async function getDatabase(): Promise<Db> {
-  const connectedClient = await clientPromise;
+  const connectedClient = await getClientPromise();
   return connectedClient.db(databaseName);
 }
 
