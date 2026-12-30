@@ -110,7 +110,7 @@ export async function GET(request: Request) {
       .find(filter)
       .project({
         slug: 1, title: 1, readerProblem: 1, audience: 1, pillar: 1,
-        status: 1, sources: 1, createdAt: 1, updatedAt: 1,
+        status: 1, sources: 1, draftMarkdown: 1, metaDescription: 1, outline: 1, qualityNotes: 1, reviewNote: 1, revision: 1, auditTrail: 1, createdAt: 1, updatedAt: 1,
       })
       .sort({ updatedAt: -1 })
       .limit(100)
