@@ -18,7 +18,7 @@ export default function EditorialPolicyPage() {
       <h2>Reviews and comparisons</h2>
       <p>We will distinguish hands-on testing from desk research. We will not claim to have tested a product, interviewed a person or measured a result unless that work actually happened. Pricing and features can change, so time-sensitive details should include a checked date.</p>
       <h2>Corrections</h2>
-      <p>Material errors should be corrected promptly. Readers can report a potential error through our contact page. Substantive updates should be reflected in the article's update information.</p>
+      <p>Material errors should be corrected promptly. Readers can report a potential error through our contact page. Substantive updates should be reflected in the article&apos;s update information.</p>
       <h2>Advertising and affiliate links</h2>
       <p>Advertising may appear on the site. Some pages may contain clearly disclosed affiliate links that can earn us a commission at no additional cost to the reader. Advertising does not buy editorial conclusions or guaranteed placement in an independent comparison.</p>
       <h2>Publication standard</h2>
