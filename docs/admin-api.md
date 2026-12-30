@@ -1,12 +1,12 @@
 # Protected editorial API
 
-The first content-management increment adds a private article queue backed by the existing MongoDB Atlas database.
+The editorial API stores research records, working drafts, review decisions and a bounded audit trail in MongoDB Atlas. Every endpoint is server-only and requires an administrator bearer token.
 
 ## Configure access
 
-Add a new Vercel environment variable named `ADMIN_SECRET` to Production, Preview and Development. Generate a separate, high-entropy random value and store it as a sensitive environment variable. Do not reuse `CRON_SECRET`, `MONGODB_URI`, or any public variable. Redeploy after changing environment variables.
+Set `ADMIN_SECRET` in Vercel Production, Preview and Development. Use a high-entropy random value stored as a sensitive environment variable. Keep it separate from `CRON_SECRET` and `MONGODB_URI`. Redeploy after changing environment variables.
 
-The API is server-only and requires:
+Send the token only in the HTTP authorization header:
 
 ```http
 Authorization: Bearer YOUR_ADMIN_SECRET
@@ -16,40 +16,57 @@ Never put this secret in a `NEXT_PUBLIC_*` variable, source control, a URL, or a
 
 ## Endpoints
 
-- `GET /api/admin/articles` — returns the latest 100 article records.
-- `GET /api/admin/articles?status=draft` — optionally filters by a known workflow status.
-- `POST /api/admin/articles` — creates an article in `research_needed`.
+- `GET /api/admin/articles` — returns the latest 100 records, including draft and review metadata.
+- `GET /api/admin/articles?status=draft` — filters by a known workflow status.
+- `POST /api/admin/articles` — creates a record in `research_needed`. The caller cannot choose an approval or publication state.
+- `PATCH /api/admin/articles/{id}` — updates article metadata, source evidence, outline, draft Markdown and editorial status.
 
-Example request body:
+The PATCH endpoint accepts `title`, `readerProblem`, `audience`, `pillar`, `sources`, `outline`, `draftMarkdown`, `metaDescription`, `qualityNotes`, `reviewNote` and `status`. Fields not supplied remain unchanged.
+
+### Review workflow
+
+Allowed status transitions are intentionally explicit:
+
+- `idea → research_needed → researching → brief_ready → researching`
+- `researching → draft → awaiting_review`
+- `draft → qa_failed`, then back to `researching` or `draft`
+- `awaiting_review → approved` or `needs_update`
+- `approved → needs_update` or `archived`
+
+A draft can enter `awaiting_review` only when it contains at least 500 characters and one recorded source. Approval requires a human review note of at least 20 characters. Updates use an optimistic status check to reject concurrent edits. Each change appends an audit event; the latest 100 events are retained on the record.
+
+Example PATCH body:
 
 ```json
 {
-  "title": "A simple client intake workflow for solo consultants",
-  "slug": "client-intake-workflow-solo-consultants",
-  "readerProblem": "New enquiries arrive through several channels and are not consistently tracked.",
-  "audience": "Solo consultants",
-  "pillar": "Client acquisition and intake",
+  "draftMarkdown": "# Working title\n\nA source-backed draft...",
+  "metaDescription": "A concise, accurate description of this guide.",
+  "outline": ["The reader problem", "Options and trade-offs", "Step-by-step workflow"],
   "sources": [
     {
       "url": "https://example.com/documentation",
       "title": "Official documentation",
       "publisher": "Publisher name",
       "accessedAt": "2026-12-30",
-      "claims": ["Specific claim supported by this source"]
+      "claims": ["A specific claim supported by the source"]
     }
-  ]
+  ],
+  "status": "awaiting_review"
 }
 ```
 
-The example URL is illustrative; replace it with a source actually consulted. Source records must use HTTP or HTTPS URLs.
+Replace the illustrative source with material actually consulted. Sources must use HTTP or HTTPS URLs.
 
 ## Safety boundaries
 
 - All endpoints require `ADMIN_SECRET`; there is no public read or write access.
-- New records are forced into `research_needed`. The create endpoint cannot approve or publish content.
+- New records always enter `research_needed`.
+- `published` is not an accepted status and this API has no public publishing endpoint.
+- Approval records a human decision; it does not publish an article.
 - Slugs are unique; duplicate slugs return HTTP 409.
 - Responses are marked `no-store`.
-- This increment does not add an admin login screen, AI generation, scheduled jobs, or automatic publishing.
-- Human review remains mandatory. Do not expose the secret in client-side code.
+- Audit history is capped at the latest 100 events per article.
+- There is no admin login screen, AI generation, scheduled research, or automatic publishing in this increment. No AI provider key is assumed to exist.
+- Human review remains mandatory. Never expose the secret in client-side code.
 
-The `articles` collection and its unique slug index are created lazily on the first successful create request. No database write is performed by deployment or page rendering.
+The `articles` collection and unique slug index are created lazily by the first successful create request. Deployment and page rendering do not write to MongoDB.
