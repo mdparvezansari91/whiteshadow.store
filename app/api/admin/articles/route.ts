@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import type { Document } from "mongodb";
+import type { Filter } from "mongodb";
 import { getDatabase } from "@/lib/mongodb";
 import { isAuthorizedAdmin } from "@/lib/admin-auth";
 
@@ -27,7 +27,7 @@ type SourceRecord = {
   claims: string[];
 };
 
-type ArticleRecord = Document & {
+type ArticleRecord = {
   slug: string;
   title: string;
   readerProblem: string;
@@ -103,7 +103,9 @@ export async function GET(request: Request) {
 
   try {
     const db = await getDatabase();
-    const filter = requestedStatus ? { status: requestedStatus } : {};
+    const filter: Filter<ArticleRecord> = requestedStatus
+      ? { status: requestedStatus as ArticleStatus }
+      : {};
     const articles = await db.collection<ArticleRecord>("articles")
       .find(filter)
       .project({
@@ -150,7 +152,7 @@ export async function POST(request: Request) {
 
   // New records always enter the research queue; clients cannot create approved or published content.
   const now = new Date();
-  const article: Omit<ArticleRecord, "_id"> = {
+  const article: ArticleRecord = {
     title, slug, readerProblem, audience, pillar,
     status: "research_needed",
     sources,
