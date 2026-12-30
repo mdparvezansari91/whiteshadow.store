@@ -28,7 +28,7 @@ A publishing platform focused on practical AI, software and digital productivity
 
 ## Environment variables
 
-See `.env.example`. Never commit real API keys, tokens or secrets. Add service credentials only after the corresponding provider account and access have been configured.
+See `.env.example`. Never commit real API keys, tokens or secrets. Set `MONGODB_URI` in Vercel as a server-only secret; the app uses the `whiteshadow` database by default (override with `MONGODB_DB`). The MongoDB client helper is in `lib/mongodb.ts` and reuses a connection pool across serverless invocations.
 
 ## Planned automation architecture
 
