@@ -72,16 +72,16 @@ Replace the illustrative source with material actually consulted. Sources must u
 The `articles` collection and unique slug index are created lazily by the first successful create request. Deployment and page rendering do not write to MongoDB.
 
 
-## Admin dashboard and AI-assisted drafting
+## Admin dashboard and manual drafting
 
 Open `/admin` on the deployed site. The dashboard is intentionally not linked from public navigation and is marked `noindex`. Enter the `ADMIN_SECRET` to connect. The key is kept in page memory only, sent in the Authorization header, and cleared when the workspace is locked or the page is reloaded.
 
-The dashboard supports creating article briefs, reviewing the private queue, editing Markdown drafts, and moving articles through the existing editorial status transitions. It does not expose a publishing action.
+The dashboard supports creating article briefs, reviewing the private queue, editing Markdown drafts, and moving articles through the existing editorial status transitions. Drafts must be written or prepared manually and saved in the dashboard. There is no AI provider integration, AI generation endpoint, scheduled research, or automatic publishing.
 
-### AI draft generation
+## Zero-cost operating policy
 
-Set `OPENAI_API_KEY` as a server-only Vercel environment variable and optionally set `OPENAI_MODEL` (default: `gpt-4o-mini`). Redeploy after adding or changing either value. Never use a `NEXT_PUBLIC_*` name for the key.
-
-The `POST /api/admin/articles/{id}/generate` endpoint requires the admin bearer token and an article with at least one source containing explicit evidence claims. It sends the article brief and editor-entered claims to the configured OpenAI chat-completions endpoint. It does not fetch source pages or independently verify the claims. Generated drafts are saved with an audit event and editorial warnings; they remain in the `draft` state and require human fact-checking, source review and approval.
-
-AI output can be inaccurate. Verify every factual statement against the original source pages, correct unsupported claims, check current product details, and add missing evidence before moving a draft to review. If no AI key is configured, the rest of the admin dashboard and manual drafting still work.
+- Do not configure or call paid AI APIs or usage-billed external services.
+- Do not add paid subscriptions, automatic upgrades, or background paid jobs.
+- Keep hosting and database services on their free tiers; monitor provider limits because free tiers can change.
+- Manual research, source recording, drafting, editing and human approval remain the supported workflow.
+- Approval records a human decision; it does not publish an article.
