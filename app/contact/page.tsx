@@ -13,7 +13,7 @@ export default function ContactPage() {
       <p className="lead">Found an error, have a topic suggestion or want to discuss a partnership? We would like to hear from you.</p>
       <div className="contact-panel">
         <h2>Editorial and general enquiries</h2>
-        <p>Send a message to <a href="mailto:hello@whiteshadow.store">hello@whiteshadow.store</a>.</p>
+        <p>Our public contact address will be published here before the site launches. We will not publish an unmonitored or unverified contact channel.</p>
         <p className="fine-print">For corrections, include the page URL and the specific statement you believe needs attention.</p>
       </div>
     </section>
