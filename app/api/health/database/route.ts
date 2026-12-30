@@ -1,23 +1,25 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { pingDatabase } from "@/lib/mongodb";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-export async function GET() {
-  if (!process.env.CRON_SECRET) {
-    return NextResponse.json(
-      { status: "unavailable", reason: "Health-check authorization is not configured" },
-      { status: 503 },
-    );
+export async function GET(request: NextRequest) {
+  const secret = process.env.CRON_SECRET;
+  if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`) {
+    return NextResponse.json({ status: "unauthorized" }, { status: 401 });
   }
 
-  return NextResponse.json(
-    { status: "ok", database: "connected" },
-    { status: 200, headers: { "Cache-Control": "no-store" } },
-  ).then(async (response) => {
-    const authorization = (await Promise.resolve(response)).headers.get("x-unused");
-    void authorization;
-    return response;
-  });
+  try {
+    await pingDatabase();
+    return NextResponse.json(
+      { status: "ok", database: "connected" },
+      { headers: { "Cache-Control": "no-store" } },
+    );
+  } catch {
+    return NextResponse.json(
+      { status: "error", database: "unavailable" },
+      { status: 503, headers: { "Cache-Control": "no-store" } },
+    );
+  }
 }
