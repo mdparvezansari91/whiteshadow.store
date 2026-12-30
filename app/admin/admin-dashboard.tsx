@@ -119,17 +119,6 @@ export default function AdminDashboard() {
     } finally { setBusy(""); }
   }
 
-  async function generateDraft() {
-    if (!selected) return;
-    setBusy("generate"); setError(""); setNotice("");
-    try {
-      const data = await request(`/api/admin/articles/${selected._id}/generate`, { method: "POST", body: "{}" });
-      setNotice(data.message || "Draft generated.");
-      await refresh();
-      setSelectedId(selected._id);
-    } catch (err) { setError(err instanceof Error ? err.message : "Draft generation failed"); }
-    finally { setBusy(""); }
-  }
 
   async function saveDraft() {
     if (!selected) return;
@@ -223,7 +212,7 @@ export default function AdminDashboard() {
             {!selected ? <p className="admin-hint">Select an article from the queue to edit its draft, generate a first pass or move it through review.</p> : <>
               <h3>{selected.title}</h3><p className="admin-meta">{selected.slug} · {selected.sources?.length ?? 0} source(s) · {selected.status.replaceAll("_", " ")}</p>
               <div className="admin-source-list"><strong>Evidence supplied</strong>{selected.sources?.length ? selected.sources.map((source, i) => <div key={source.url + i}><a href={source.url} target="_blank" rel="noreferrer">{source.title || source.url}</a><small>{source.publisher} · {(source.claims ?? []).length} claim(s)</small></div>) : <p>No source records. Add source claims before generating.</p>}</div>
-              <div className="admin-actions"><button className="admin-button" onClick={() => void generateDraft()} disabled={!!busy || !selected.sources?.some((source) => source.claims?.length)}>{busy === "generate" ? "Generating…" : "Generate evidence-grounded draft"}</button><span className="admin-hint">Requires OPENAI_API_KEY in Vercel.</span></div>
+              <div className="admin-actions"><p className="admin-hint">AI generation is disabled to keep this project strictly zero-cost. Write or paste your draft below, then save it manually.</p></div>
               <label className="admin-draft-label">Draft Markdown<textarea className="admin-draft" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Generate a draft from supplied evidence or write/edit it here." /></label>
               <button className="admin-button admin-button-secondary" onClick={() => void saveDraft()} disabled={!!busy || !draft.trim()}>Save draft</button>
               {selected.qualityNotes?.length ? <div className="admin-warning"><strong>Editorial checks</strong><ul>{selected.qualityNotes.map((note, i) => <li key={i}>{note}</li>)}</ul></div> : null}
