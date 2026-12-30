@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import type { FormEvent } from "react";
 
 type Article = {
   _id: string;
@@ -89,12 +90,12 @@ export default function AdminDashboard() {
     if (selected) setDraft(selected.draftMarkdown ?? "");
   }, [selected]);
 
-  async function connect(event: React.FormEvent) {
+  async function connect(event: FormEvent) {
     event.preventDefault();
     await refresh();
   }
 
-  async function createArticle(event: React.FormEvent) {
+  async function createArticle(event: FormEvent) {
     event.preventDefault();
     setBusy("create"); setError(""); setNotice("");
     try {
