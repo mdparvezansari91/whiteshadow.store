@@ -44,12 +44,12 @@ See `.env.example`. Never commit real API keys, tokens or secrets. Set `MONGODB_
 ## Planned services
 
 - Vercel for hosting and scheduled/serverless execution.
-- Supabase for content, source evidence, workflow state and analytics records.
-- OpenAI API for research assistance, structured drafting and editorial checks.
+- MongoDB Atlas for content, source evidence and workflow state (database name: `whiteshadow`; application connection is configured through the server-only `MONGODB_URI`).
+- An AI provider for research assistance, structured drafting and editorial checks (not connected yet).
 - Google Search Console and privacy-conscious analytics.
 - An advertising provider after site readiness and account approval.
 
-These integrations are not connected yet. No live credentials or provider accounts are assumed.
+The MongoDB application connection foundation is merged. A production deployment is READY; the protected live database health-check response is still pending. The remaining planned integrations are not connected yet. No live credentials or provider accounts are assumed.
 
 ## Launch checklist
 
