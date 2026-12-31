@@ -126,7 +126,7 @@ export async function POST(request: Request) {
     let failed = 0;
     const results: Array<{ title: string; ok: boolean; detail?: string; commentsCollected?: number }> = [];
 
-    for (const article of candidates) {
+    for (const article of candidates as ResearchCandidate[]) {
       try {
         const result = await researchItem(article);
         if (result.ok) {
