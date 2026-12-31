@@ -120,6 +120,19 @@ export default function AdminDashboard() {
   }
 
 
+  async function runDiscovery() {
+    setBusy("discover"); setError(""); setNotice("");
+    try {
+      const data = await request("/api/admin/discover", { method: "POST", body: JSON.stringify({}) });
+      setNotice(`Discovery complete: checked ${data.candidatesChecked} topics and added ${data.newIdeas} new ideas. Existing ideas were left unchanged.`);
+      setFilter("idea");
+      const refreshed = await request("/api/admin/articles?status=idea");
+      setArticles(Array.isArray(refreshed.articles) ? refreshed.articles : []);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Topic discovery failed");
+    } finally { setBusy(""); }
+  }
+
   async function saveDraft() {
     if (!selected) return;
     setBusy("save"); setError(""); setNotice("");
@@ -181,6 +194,11 @@ export default function AdminDashboard() {
       <div className="admin-topline"><div><span className="eyebrow">Private workspace · Connected</span><h1>Editorial <span className="gradient-text">control room</span></h1><p>Research, draft and review. Nothing is published from this dashboard.</p></div><button className="admin-button admin-button-quiet" onClick={() => { setConnected(false); setToken(""); setArticles([]); setSelectedId(""); }}>Lock workspace</button></div>
       {notice && <p className="admin-notice" role="status">{notice}</p>}
       {error && <p className="admin-error" role="alert">{error}</p>}
+      <div className="admin-panel">
+        <div className="admin-panel-title"><h2>Automatic topic discovery</h2><span>Free · Hacker News</span></div>
+        <p className="admin-hint">Search current public discussions and add promising topics to the idea queue. This does not write, approve or publish articles.</p>
+        <button className="admin-button" onClick={() => void runDiscovery()} disabled={!!busy}>{busy === "discover" ? "Discovering topics…" : "Run discovery now"}</button>
+      </div>
       <div className="admin-grid">
         <div className="admin-column">
           <div className="admin-panel">
