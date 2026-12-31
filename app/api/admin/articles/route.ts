@@ -119,7 +119,18 @@ export async function GET(request: Request) {
     return NextResponse.json({ articles }, {
       headers: { "Cache-Control": "no-store" },
     });
-  } catch {
+  } catch (error) {
+    // Log diagnostic metadata only; never log environment variables or connection credentials.
+    const details = error instanceof Error
+      ? {
+          name: error.name,
+          code: "code" in error ? String(error.code) : undefined,
+          message: error.message
+            .replace(/mongodb(?:\+srv)?:\/\/[^\s"'<>]+/gi, "[redacted MongoDB URI]")
+            .slice(0, 500),
+        }
+      : { message: "Unknown database error" };
+    console.error("Editorial queue database read failed", details);
     return NextResponse.json({ error: "Unable to load editorial queue" }, { status: 503 });
   }
 }
