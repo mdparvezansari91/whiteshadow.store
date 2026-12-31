@@ -68,7 +68,7 @@ export async function POST(request: Request) {
 
     let inserted = 0;
     for (const hit of unique.values()) {
-      const sourceUrl = hit.url && /^https?:\\/\\//i.test(hit.url)
+      const sourceUrl = hit.url && /^https?:\/\//i.test(hit.url)
         ? hit.url
         : `https://news.ycombinator.com/item?id=${hit.objectID}`;
       const title = hit.title!.trim().slice(0, 180);
