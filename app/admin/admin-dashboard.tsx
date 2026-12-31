@@ -12,6 +12,16 @@ type Article = {
   pillar: string;
   status: string;
   sources: Array<{ url: string; title: string; publisher: string; accessedAt: string; claims: string[] }>;
+  research?: {
+    provider: string;
+    fetchedAt: string;
+    discussionUrl: string;
+    discussionTitle: string;
+    points: number;
+    commentCount: number;
+    topComments: Array<{ id: number | null; author: string; points: number; text: string; createdAt: string | null }>;
+    caveat: string;
+  };
   draftMarkdown?: string;
   metaDescription?: string;
   reviewNote?: string;
@@ -133,6 +143,17 @@ export default function AdminDashboard() {
     } finally { setBusy(""); }
   }
 
+  async function runResearch() {
+    setBusy("research"); setError(""); setNotice("");
+    try {
+      const data = await request("/api/admin/research", { method: "POST", body: JSON.stringify({}) });
+      setNotice(`Source research complete: checked ${data.candidatesChecked} ideas, collected ${data.completed} discussion records; ${data.failed} could not be researched. No statuses were changed.`);
+      await refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Source research failed");
+    } finally { setBusy(""); }
+  }
+
   async function saveDraft() {
     if (!selected) return;
     setBusy("save"); setError(""); setNotice("");
@@ -198,6 +219,9 @@ export default function AdminDashboard() {
         <div className="admin-panel-title"><h2>Automatic topic discovery</h2><span>Free · Hacker News</span></div>
         <p className="admin-hint">Search current public discussions and add promising topics to the idea queue. This does not write, approve or publish articles.</p>
         <button className="admin-button" onClick={() => void runDiscovery()} disabled={!!busy}>{busy === "discover" ? "Discovering topics…" : "Run discovery now"}</button>
+        <div className="admin-panel-title"><h2>Automated source research</h2><span>Free · Public discussion data</span></div>
+        <p className="admin-hint">Collect discussion metrics and up to five highly rated community comments for up to five queued ideas. Comments are opinions, not verified facts. No article status changes.</p>
+        <button className="admin-button admin-button-secondary" onClick={() => void runResearch()} disabled={!!busy}>{busy === "research" ? "Researching ideas…" : "Research up to 5 ideas"}</button>
       </div>
       <div className="admin-grid">
         <div className="admin-column">
@@ -230,6 +254,13 @@ export default function AdminDashboard() {
             {!selected ? <p className="admin-hint">Select an article from the queue to edit its draft, generate a first pass or move it through review.</p> : <>
               <h3>{selected.title}</h3><p className="admin-meta">{selected.slug} · {selected.sources?.length ?? 0} source(s) · {selected.status.replaceAll("_", " ")}</p>
               <div className="admin-source-list"><strong>Evidence supplied</strong>{selected.sources?.length ? selected.sources.map((source, i) => <div key={source.url + i}><a href={source.url} target="_blank" rel="noreferrer">{source.title || source.url}</a><small>{source.publisher} · {(source.claims ?? []).length} claim(s)</small></div>) : <p>No source records. Add source claims before generating.</p>}</div>
+              {selected.research ? <div className="admin-source-list">
+                <strong>Automated discussion research</strong>
+                <p><a href={selected.research.discussionUrl} target="_blank" rel="noreferrer">{selected.research.discussionTitle || "Open Hacker News discussion"}</a></p>
+                <small>{selected.research.points} points · {selected.research.commentCount} comments · collected {new Date(selected.research.fetchedAt).toLocaleString()}</small>
+                <p className="admin-hint">{selected.research.caveat}</p>
+                {selected.research.topComments.map((comment, i) => <div key={comment.id ?? i}><strong>{comment.author} · {comment.points} points</strong><p>{comment.text}</p></div>)}
+              </div> : <p className="admin-hint">No automated discussion research collected for this idea yet. Use “Research up to 5 ideas” above.</p>}
               <div className="admin-actions"><p className="admin-hint">AI generation is disabled to keep this project strictly zero-cost. Write or paste your draft below, then save it manually.</p></div>
               <label className="admin-draft-label">Draft Markdown<textarea className="admin-draft" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Generate a draft from supplied evidence or write/edit it here." /></label>
               <button className="admin-button admin-button-secondary" onClick={() => void saveDraft()} disabled={!!busy || !draft.trim()}>Save draft</button>
